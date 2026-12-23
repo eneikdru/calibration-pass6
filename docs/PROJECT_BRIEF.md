@@ -2,28 +2,33 @@
 
 ## Customer Job
 
-<!-- NOT-YET-STATED. Written from the client's own wishlist entries, in the client's
-     own words and language, by ProjectFlowService.syncClientBriefToRepository as soon
-     as the first client entry exists. Empty here on purpose.
+The client's own entries, quoted verbatim and in the client's own language. This file is
+maintained by the factory from the wishlist and must not be edited by hand or translated -
+it is the referent every later artifact is checked against.
 
-     Not a template for an agent to fill. A brief invented before the client spoke is
-     a decision taken in the wrong place: 8.2 derives |C|, the set of capabilities the
-     product claims, from the CLIENT's brief - so boilerplate here leaves nothing to
-     derive |C| from, and every later claim about the product ends up without a
-     bearer. Measured on test-forty-ninth: the client asked, in Russian, for a web
-     system for cataloguing epidemiological materials; this file said none of it. -->
+1. Создать компактный веб-сервис учёта замеров датчиков на чистом Python 3.12 (только стандартная библиотека, без внешних pip-зависимостей):
+   1. Модуль app/server.py (и app/__init__.py) на http.server + sqlite3 (порт 8000, путь к БД из env DB_PATH или /tmp/measurements.db):
+      - GET /health -> 200 JSON {"status": "ok"}
+      - POST /measurements -> принимает JSON {"sensor": "temp-1", "value": 23.5}, валидирует поля (при ошибке 400), сохраняет в SQLite и возвращает 201 JSON с id, sensor, value
+      - GET /measurements -> 200 JSON {"items": [...]} со всеми сохранёнными замерами
+   2. Модульные и интеграционные тесты tests/test_server.py на стандартном unittest, проверяющие GET /health, POST /measurements, GET /measurements и валидацию 400.
+   3. Dockerfile на базе python:3.12-slim с EXPOSE 8000 и CMD ["python3", "-m", "app.server"].
+   Никаких дополнительных метрик, GQM, аналитики, дашбордов или UI не добавлять.
 
-## Production Constraints
+2. [CONSOLIDATED WISHLIST — 1 source item(s)]
+   1. Создать компактный веб-сервис учёта замеров датчиков на чистом Python 3.12 (только стандартная библиотека, без внешних pip-зависимостей):
+   1. Модуль app/server.py (и app/__init__.py) на http.server + sqlite3 (порт 8000, путь к БД из env DB_PATH или /tmp/measurements.db):
+      - GET /health -> 200 JSON {"status": "ok"}
+      - POST /measurements -> принимает JSON {"sensor": "temp-1", "value": 23.5}, валидирует поля (при ошибке 400), сохраняет в SQLite и возвращает 201 JSON с id, sensor, value
+      - GET /measurements -> 200 JSON {"items": [...]} со всеми сохранёнными замерами
+   2. Модульные и интеграционные тесты tests/test_server.py на стандартном unittest, проверяющие GET /health, POST /measurements, GET /measurements и валидацию 400.
+   3. Dockerfile на базе python:3.12-slim с EXPOSE 8000 и CMD ["python3", "-m", "app.server"].
+   Никаких дополнительных метрик, GQM, аналитики, дашбордов или UI не добавлять.
+   
+   Lineage / Source Wishlists:
+   - [id=9a1afc64-09e4-4c90-a7d0-ec4156ab240b, source=client, createdAt=2026-12-23T08:53:35.354111Z]
 
-- One project is isolated from every other project.
-- Seven Jules accounts attach to the active project context.
-- Roles are selected per task, not permanently assigned to accounts.
-- Tasks are created by the Technical Lead role only when a business need exists.
-- The client can stop production only by accepting the project.
+---
 
-## Definition of Done
-
-- Repository workspace exists.
-- CI template exists.
-- Environment template exists.
-- Linear/GitHub provisioning status is visible in Eneik Production System.
+Entries: 2. Anything this product claims - a page
+heading, a filter, a capability - must trace to one of them or to a declared route.
