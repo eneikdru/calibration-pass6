@@ -40,3 +40,57 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           python -m pytest
+      - name: Validate Docker Compose configuration
+        if: hashFiles('docker-compose.yml') != ''
+        run: |
+          docker compose config -q
+      - name: Verify Docker Compose stack health
+        if: hashFiles('docker-compose.yml') != '' && hashFiles('Dockerfile') != ''
+        run: |
+          set -euo pipefail
+          cleanup() {
+            exit_code=$?
+            if [ "$exit_code" -ne 0 ]; then
+              docker compose logs || true
+            fi
+            docker compose down -v --remove-orphans || true
+            exit "$exit_code"
+          }
+          trap cleanup EXIT
+
+          docker compose up -d --build
+
+          cid="$(docker compose ps -q app)"
+          if [ -z "$cid" ]; then
+            echo "Service container 'app' failed to start"
+            exit 1
+          fi
+
+          for _ in $(seq 1 30); do
+            health_status="$(docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' "$cid")"
+            if [ "$health_status" = "healthy" ]; then
+              break
+            fi
+            if [ "$health_status" = "unhealthy" ]; then
+              echo "Container reported unhealthy"
+              exit 1
+            fi
+            sleep 2
+          done
+
+          final_status="$(docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}unknown{{end}}' "$cid")"
+          if [ "$final_status" != "healthy" ]; then
+            echo "Timed out waiting for healthy container (status: $final_status)"
+            exit 1
+          fi
+
+          python3 -c '
+          import json, sys, urllib.request
+          with urllib.request.urlopen("http://localhost:8000/health", timeout=5) as resp:
+              if resp.status != 200:
+                  sys.exit(1)
+              payload = json.loads(resp.read().decode("utf-8"))
+              if not isinstance(payload, dict) or payload.get("status") != "ok":
+                  sys.exit(1)
+          print("Verified live GET /health:", json.dumps(payload))
+          '
