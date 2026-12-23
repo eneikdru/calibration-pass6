@@ -47,9 +47,13 @@ jobs:
         run: |
           docker compose config -q
       - name: Verify Docker Compose stack health
-        if: hashFiles('docker-compose.yml') != '' && hashFiles('Dockerfile') != ''
+        if: hashFiles('docker-compose.yml') != ''
         run: |
           set -euo pipefail
+          if [ ! -f Dockerfile ]; then
+            echo "Missing required root Dockerfile"
+            exit 1
+          fi
           cleanup() {
             exit_code=$?
             if [ "$exit_code" -ne 0 ]; then
