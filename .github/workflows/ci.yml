@@ -20,9 +20,9 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: actions/setup-python@v5
-        if: hashFiles('requirements.txt') != ''
+        if: hashFiles('requirements.txt', 'app/**/*.py', 'tests/**/*.py') != ''
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - name: Node checks
         if: hashFiles('package.json') != ''
         run: |
@@ -35,11 +35,13 @@ jobs:
         run: |
           if [ -x ./mvnw ]; then ./mvnw test; else mvn test; fi
       - name: Python checks
-        if: hashFiles('requirements.txt') != ''
+        if: hashFiles('requirements.txt', 'app/**/*.py', 'tests/**/*.py') != ''
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          python -m pytest
+          if [ -f requirements.txt ]; then
+            python -m pip install --upgrade pip
+            pip install -r requirements.txt
+          fi
+          python3 -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Docker Compose configuration
         if: hashFiles('docker-compose.yml') != ''
         run: |
