@@ -1,0 +1,36 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      DB_PATH: "${DB_PATH:-/var/tmp/measurements.db}"
+    volumes:
+      # Mount persistent named volume at /var/tmp (mode 1777 in base image)
+      # so SQLite database and WAL/journal files remain writable for root or non-root UIDs.
+      - sensor_data:/var/tmp
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - |
+          import json, sys, urllib.request
+          with urllib.request.urlopen("http://localhost:8000/health", timeout=3) as resp:
+              if resp.status != 200:
+                  sys.exit(1)
+              payload = json.loads(resp.read().decode("utf-8"))
+              if not isinstance(payload, dict) or payload.get("status") != "ok":
+                  sys.exit(1)
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  sensor_data:
