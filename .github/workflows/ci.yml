@@ -47,7 +47,7 @@ jobs:
         run: |
           docker compose config -q
       - name: Verify Docker Compose stack health
-        if: hashFiles('docker-compose.yml') != '' && hashFiles('Dockerfile') != ''
+        if: hashFiles('docker-compose.yml') != ''
         run: |
           set -euo pipefail
           cleanup() {
